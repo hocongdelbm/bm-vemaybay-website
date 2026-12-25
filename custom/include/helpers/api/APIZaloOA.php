@@ -517,8 +517,21 @@ class APIZaloOA {
      * @return string json
      */
     public function get_messages($zalo_id, $offset = 0, $count = 10) {
+        $uid = is_string($zalo_id) || is_int($zalo_id) ? (string) $zalo_id : '';
+        $userId = (int) $uid;
+
+        // A round trip through PHP's integer type detects overflow without using a float.
+        if ($userId <= 0 || (string) $userId !== $uid) {
+            return json_encode([
+                'error' => 1,
+                'httpCode' => 400,
+                'message' => 'Invalid Zalo user_id in BM',
+                'data' => null,
+            ]);
+        }
+
         $data = json_encode([
-            'user_id' => $zalo_id,
+            'user_id' => $userId,
             'offset' => $offset,
             'count' => $count
         ]);
